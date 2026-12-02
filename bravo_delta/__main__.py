@@ -8,6 +8,7 @@ import numpy as np
 
 from bravo_delta.ciclo import ejecutar, mujoco
 from bravo_delta.escena import LABORATORIO, construir
+from bravo_delta.sensibilidad import SEMILLAS, comparar
 
 
 def guardar(ruta: Path, datos: object) -> None:
@@ -68,10 +69,22 @@ def main() -> None:
     banco.add_argument("--offset-recogida-mm", type=float, default=0.0)
     lab = opciones.add_parser("laboratorio", help="Comparar la recta y el rodeo con obstáculos reales en el modelo")
     lab.add_argument("--salida", type=Path, required=True)
+    sensibilidad = opciones.add_parser("sensibilidad", help="Comparación emparejada de rutas con variaciones de carga")
+    sensibilidad.add_argument("--salida", type=Path, required=True)
+    sensibilidad.add_argument("--semillas", type=int, nargs="+", default=SEMILLAS)
     modelos = opciones.add_parser("exportar", help="Exportar el MJCF y la animación de un ensayo")
     modelos.add_argument("--ensayo", type=Path, required=True)
     modelos.add_argument("--salida", type=Path, required=True)
     args = cli.parse_args()
+    if args.orden == "sensibilidad":
+        if any(s < 0 for s in args.semillas) or len(set(args.semillas)) != len(args.semillas):
+            sensibilidad.error("Las semillas deben ser no negativas y únicas")
+        args.salida.mkdir(parents=True, exist_ok=True)
+        resultado = comparar(args.semillas)
+        guardar(args.salida / "sensibilidad.json", resultado)
+        total, aprobadas = resultado["pares_totales"], resultado["pares_aceptados"]
+        print(f"{aprobadas}/{total} pares cumplen los criterios")
+        raise SystemExit(0 if total == aprobadas else 1)
     args.salida.mkdir(parents=True, exist_ok=True)
     if args.orden == "laboratorio":
         resumen = {}

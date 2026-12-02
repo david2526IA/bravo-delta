@@ -9,7 +9,7 @@ import numpy as np
 from bravo_delta.cinematica import ANGULOS, GEO, HOME, inversa
 from bravo_delta.escena import BANCO, CONTROL, DESTINO, LABORATORIO, ORIGEN, construir
 
-os.environ.setdefault("MUJOCO_GL", "egl")
+os.environ.setdefault("MUJOCO_GL", "disable")
 import mujoco  # noqa: E402
 
 INTERVALO = 0.02
@@ -32,11 +32,10 @@ def minimo_tiron(fase: float) -> float:
     return fase**3 * (10 + fase * (-15 + 6 * fase))
 
 
-def caso(semilla: int) -> tuple[tuple, tuple, float]:
-    """Selecciona una pareja de estaciones y un error de registro reproducible."""
+def posicion_inicial(semilla: int, origen: tuple, destino: tuple) -> tuple[tuple, tuple, float]:
+    """Perturba la recogida y la masa con la misma muestra para las dos rutas."""
     rng = np.random.default_rng(semilla)
-    registro, destino = PUESTOS[semilla % len(PUESTOS)]
-    xy = tuple(np.asarray(registro) + rng.uniform(-0.0025, 0.0025, 2))
+    xy = tuple(np.asarray(origen) + rng.uniform(-0.0025, 0.0025, 2))
     masa = BANCO["masa_pieza"] * rng.uniform(0.75, 1.25)
     return xy, destino, float(masa)
 
@@ -175,13 +174,10 @@ def ejecutar(
     ruta_laboratorio: str | None = None,
 ) -> dict:
     """Recoge, levanta y deposita una pieza; mide el resultado después de liberar."""
-    if ruta_laboratorio is not None and (
-        ruta_laboratorio not in ("recta", "rodeo") or semilla != LABORATORIO["ensayo"]["semilla"]
-    ):
-        raise ValueError("El laboratorio usa sus estaciones fijas y una ruta recta o con rodeo")
-    origen_real, destino, masa = caso(semilla)
-    # La consigna usa la estación nominal. El simulador introduce un descentrado desconocido de hasta 2,5 mm.
-    origen = PUESTOS[semilla % len(PUESTOS)][0]
+    if ruta_laboratorio not in (None, "recta", "rodeo"):
+        raise ValueError("El laboratorio usa una ruta recta o con rodeo")
+    origen, destino = (ORIGEN, DESTINO) if ruta_laboratorio else PUESTOS[semilla % len(PUESTOS)]
+    origen_real, destino, masa = posicion_inicial(semilla, origen, destino)
     x, y = origen[0] + offset_recogida, origen[1]
     contacto = BANCO["z_mesa"] + BANCO["pieza_z"] + GEO["longitud_ventosa"]
     z_segura = BANCO["z_segura"]
@@ -196,11 +192,14 @@ def ejecutar(
     abortada = False
     if agarre:
         c.mover("Elevación", (x, y, z_segura))
+        tramos = []
         if ruta_laboratorio == "rodeo":
             y_rodeo = LABORATORIO["ensayo"]["y_rodeo"]
-            c.mover("Traslado · salida", (x, y_rodeo, z_segura))
-            c.mover("Traslado · rodeo", (destino[0], y_rodeo, z_segura))
-        abortada = not c.mover("Traslado", (*destino, z_segura), vigilar=ruta_laboratorio == "recta")
+            tramos.extend(
+                (("Traslado · salida", (x, y_rodeo, z_segura)), ("Traslado · rodeo", (destino[0], y_rodeo, z_segura)))
+            )
+        tramos.append(("Traslado", (*destino, z_segura)))
+        abortada = not all(c.mover(fase, final, vigilar=ruta_laboratorio is not None) for fase, final in tramos)
         if not abortada:
             c.mover("Depósito", (*destino, contacto + HOLGURA_ENTREGA))
             c.d.eq_active[c.acople] = False
