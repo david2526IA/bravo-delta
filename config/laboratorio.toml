@@ -1,0 +1,27 @@
+# Cotas en metros respecto a la base del Delta. Volúmenes de colisión y sólidos CAD comparten estos datos.
+[ensayo]
+semilla = 0
+y_rodeo = 0.062
+
+[obstaculos.Deflector]
+nombre = "Deflector de rechazo · aluminio"
+centro = [0.004, 0.004, 0.1365]
+medida = [0.018, 0.058, 0.067]
+color = [0.91, 0.55, 0.13, 1]
+
+[obstaculos.BarreraOptica]
+nombre = "Sensor fotoeléctrico · soporte y carcasa"
+centro = [0.126, -0.024, 0.133]
+medida = [0.028, 0.035, 0.060]
+color = [0.15, 0.35, 0.42, 1]
+
+[sala]
+piso_z = -0.912
+limites_xy = [-3.10, 2.45, -2.30, 2.22]
+techo_z = 1.91
+banco_delta_centro = [0.003, 0.038, -0.023]
+banco_delta_medida = [1.32, 0.87, 0.046]
+banco_instrumentos_centro = [-1.52, 1.68, -0.014]
+banco_instrumentos_medida = [2.16, 0.68, 0.050]
+carro_centro = [1.065, 0.86]
+protector_cables_centro = [0.99, -0.77]

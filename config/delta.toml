@@ -1,0 +1,30 @@
+# Geometría nominal en metros. Las posiciones se miden desde el suelo de la célula.
+[geometria]
+alt_motor = 0.485
+radio_base = 0.160
+radio_plataforma = 0.044
+brazo = 0.130
+varilla = 0.320
+separacion_varillas = 0.033
+longitud_ventosa = 0.055
+angulo_minimo_deg = -12.0
+angulo_maximo_deg = 77.0
+
+[bancada]
+z_mesa = 0.103
+z_segura = 0.234
+pieza_x = 0.026
+pieza_y = 0.026
+pieza_z = 0.018
+masa_pieza = 0.018
+radio_bandeja = 0.032
+
+[control]
+paso = 0.002
+kp_motor = 265.0
+kd_motor = 9.5
+limite_par = 7.0
+velocidad_m_s = 0.43
+retardo_minimo_s = 0.20
+tolerancia_acople_m = 0.006
+tolerancia_deposito_m = 0.012
