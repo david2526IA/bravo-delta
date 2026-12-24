@@ -30,3 +30,5 @@ python3.12 -m venv .venv
 El comando guarda el resultado por semilla y devuelve un error si alguna pareja incumple los criterios. El [manual](docs/manual.md) explica el ensamblaje FreeCAD, la escena de Blender, la comparación nominal, los límites del modelo y la verificación de los archivos.
 
 [MIT para el código propio](LICENSE)
+
+**Autor** [David (@david2526IA)](https://github.com/david2526IA)
